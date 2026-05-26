@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第8章 空间可视化 - PPT</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            overflow: hidden;
+        }
+        .presentation {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        .slide {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: none;
+            padding: 60px 80px;
+            background: white;
+            overflow-y: auto;
+        }
+        .slide.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .slide-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .slide-title {
+            font-size: 3em;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        .slide-subtitle {
+            font-size: 1.8em;
+            color: #764ba2;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+        .slide-subtitle-small {
+            font-size: 1.4em;
+            color: #764ba2;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .title-slide {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+        }
+        .title-slide .slide-title {
+            color: white;
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        .title-slide .slide-subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.8em;
+        }
+        p {
+            font-size: 1.3em;
+            line-height: 1.8;
+            color: #333;
+            margin: 15px 0;
+        }
+        ul, ol {
+            font-size: 1.3em;
+            line-height: 2;
+            color: #333;
+            margin: 20px 0 20px 40px;
+        }
+        li {
+            margin: 12px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            font-size: 1.1em;
+        }
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            text-align: left;
+            font-weight: 600;
+        }
+        td {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+        }
+        tr:hover {
+            background: #f8f9ff;
+        }
+        blockquote {
+            background: #f8f9ff;
+            border-left: 6px solid #667eea;
+            padding: 25px 30px;
+            margin: 25px 0;
+            border-radius: 0 12px 12px 0;
+            font-size: 1.2em;
+            color: #444;
+        }
+        strong {
+            color: #667eea;
+        }
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            z-index: 100;
+        }
+        .nav-btn {
+            background: rgba(102, 126, 234, 0.95);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        .nav-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(118, 75, 162, 0.5);
+        }
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .page-indicator {
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-size: 1.1em;
+        }
+        .hint {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            z-index: 100;
+        }
+        .toc-item {
+            font-size: 1.4em;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .toc-item:hover {
+            color: #667eea;
+            padding-left: 15px;
+        }
+        .toc-num {
+            display: inline-block;
+            width: 50px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+        .col-title {
+            font-size: 1.5em;
+        }
+        .img-placeholder {
+            width: 100%;
+            max-width: 600px;
+            height: 280px;
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 25px auto;
+            border: 3px dashed #667eea50;
+            color: #667eea;
+            font-size: 1.2em;
+            text-align: center;
+        }
+        .img-small {
+            max-width: 400px;
+            height: 200px;
+        }
+        .img-large {
+            max-width: 800px;
+            height: 350px;
+        }
+        .content-with-img {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+        .end-slide {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+        }
+        .end-slide .slide-title {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <div class="hint">← → 或 空格键翻页</div>
+
+        <!-- 第1页：封面 -->
+        <div class="slide active title-slide">
+            <div class="slide-content">
+                <h1 class="slide-title">第8章 空间可视化</h1>
+                <p class="slide-subtitle">面向文科生的空间可视化教材</p>
+                <div style="margin-top: 50px; font-size: 5em;">🗺️</div>
+            </div>
+        </div>
+
+        <!-- 第2页：目录 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">目录</h2>
+                <div class="toc-item" onclick="goToSlide(2)"><span class="toc-num">8.1</span> 地图与人文研究</div>
+                <div class="toc-item" onclick="goToSlide(8)"><span class="toc-num">8.2</span> 地图可视化基础</div>
+                <div class="toc-item" onclick="goToSlide(12)"><span class="toc-num">8.3</span> 人文地图的创意表达</div>
+                <div class="toc-item" onclick="goToSlide(18)"><span class="toc-num">8.4</span> 工具实践：制作数据地图</div>
+                <div class="toc-item" onclick="goToSlide(22)"><span class="toc-num">8.5</span> 时空结合的可视化</div>
+                <div class="toc-item" onclick="goToSlide(27)"><span class="toc-num">8.6</span> 案例分析</div>
+                <div class="toc-item" onclick="goToSlide(34)"><span class="toc-num"></span> 本章小结</div>
+            </div>
+        </div>
+
+        <!-- 第3页：8.1.1 地图是什么 -->
+        <div class="slide">
+            <div class="slide-content">
+                <div class="content-with-img">
+                    <div>
+                        <h2 class="slide-subtitle">8.1 地图与人文研究</h2>
+                        <h3 class="slide-subtitle-small">8.1.1 地图是什么</h3>
+                        <p><strong>地图的定义</strong></p>
+                        <p>地图不仅仅是地理的再现，它是：</p>
+                        <ul>
+                            <li><strong>空间的认知模型</strong></li>
+                            <li><strong>信息的编码系统</strong></li>
+                            <li><strong>权力的话语工具</strong></li>
+                            <li><strong>文化的视觉载体</strong></li>
+                        </ul>
+                    </div>
+                    <div class="img-placeholder" style="padding: 0; border: none; background: transparent;">
+                        <svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: 100%;">
+                            <rect x="10" y="10" width="380" height="260" fill="#f5f0e6" rx="8" stroke="#c9b99a" stroke-width="3"/>
+                            <path d="M50 60 Q80 45 120 55 L140 80 Q170 90 160 120 L130 140 Q110 170 80 160 L50 130 Q30 100 50 60Z" fill="#7eb8d9" stroke="#4a90b5" stroke-width="2" stroke-dasharray="5,3"/>
+                            <path d="M180 40 Q220 30 260 45 L280 75 Q310 90 290 130 L250 150 Q220 170 190 150 L170 120 Q160 80 180 40Z" fill="#a8d5a2" stroke="#68a862" stroke-width="2"/>
+                            <path d="M280 160 Q320 150 350 170 L360 210 Q340 240 300 235 L270 210 Q260 180 280 160Z" fill="#e8c872" stroke="#c4a03a" stroke-width="2"/>
+                            <circle cx="90" cy="95" r="8" fill="#e74c3c" stroke="#c0392b" stroke-width="2"/>
+                            <circle cx="220" cy="100" r="8" fill="#e74c3c" stroke="#c0392b" stroke-width="2"/>
+                            <circle cx="320" cy="200" r="8" fill="#e74c3c" stroke="#c0392b" stroke-width="2"/>
+                            <path d="M90 95 Q150 70 220 100" stroke="#8e44ad" stroke-width="2.5" fill="none" stroke-dasharray="8,4" stroke-linecap="round"/>
+                            <path d="M220 100 Q270 150 320 200" stroke="#8e44ad" stroke-width="2.5" fill="none" stroke-dasharray="8,4" stroke-linecap="round"/>
+                            <text x="75" y="85" font-family="'Comic Sans MS', cursive" font-size="12" fill="#333">起点</text>
+                            <text x="205" y="88" font-family="'Comic Sans MS', cursive" font-size="12" fill="#333">驿站</text>
+                            <text x="305" y="225" font-family="'Comic Sans MS', cursive" font-size="12" fill="#333">终点</text>
+                            <text x="180" y="260" font-family="'Comic Sans MS', cursive" font-size="14" fill="#667eea" font-weight="bold">~ 一张有故事的地图 ~</text>
+                            <path d="M30 30 L35 25 L40 30 L35 35Z" fill="#667eea"/>
+                            <path d="M360 30 L365 25 L370 30 L365 35Z" fill="#667eea"/>
+                            <path d="M30 240 L35 235 L40 240 L35 245Z" fill="#667eea"/>
+                            <path d="M360 240 L365 235 L370 240 L365 245Z" fill="#667eea"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第4页：重要观点 -->
+        <div class="slide">
+            <div class="slide-content">
+                <blockquote><strong>重要观点</strong>：地图从来不是客观的。每一张地图都是一种诠释，它选择什么、强调什么、忽略什么，都反映了制作者的视角和目的。</blockquote>
+                <h3 class="slide-subtitle-small">地图的基本要素</h3>
+                <table>
+                    <tr>
+                        <th>要素</th>
+                        <th>说明</th>
+                        <th>人文意义</th>
+                    </tr>
+                    <tr>
+                        <td><strong>标题</strong></td>
+                        <td>地图的主题</td>
+                        <td>定义什么值得被关注</td>
+                    </tr>
+                    <tr>
+                        <td><strong>比例尺</strong></td>
+                        <td>距离的尺度</td>
+                        <td>决定哪些细节可见</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- 第5页：地图的谎言 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">地图的谎言</h3>
+                <p>地图常常需要"撒谎"才能有用：</p>
+                <ul>
+                    <li><strong>简化</strong>——省略细节以突出重点</li>
+                    <li><strong>夸张</strong>——放大重要特征的尺寸</li>
+                    <li><strong>位移</strong>——调整位置以避免重叠</li>
+                    <li><strong>归化</strong>——用已知符号理解未知</li>
+                </ul>
+                <blockquote><strong>案例</strong>：伦敦地铁图。哈利·贝克在1931年设计的地图完全放弃了真实的地理距离和方向，而是采用了类似电路图的抽象设计。这张"不真实"的地图却成为历史上最成功的地图之一。</blockquote>
+            </div>
+        </div>
+
+        <!-- 第6页：8.1.2 地图的历史 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">8.1.2 地图的历史</h3>
+                <div class="two-col">
+                    <div>
+                        <p class="col-title">古代的地图</p>
+                        <ul>
+                            <li><strong>巴比伦世界地图</strong>（约前600年）</li>
+                            <li><strong>托勒密《地理学》</strong>（公元2世纪）</li>
+                        </ul>
+                        <p class="col-title">中国传统</p>
+                        <ul>
+                            <li><strong>《禹迹图》</strong>（1136年）</li>
+                            <li><strong>《郑和航海图》</strong>（15世纪）</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <p class="col-title">大航海时代</p>
+                        <ul>
+                            <li><strong>《瓦尔德塞米勒地图》</strong>（1507年）</li>
+                            <li><strong>墨卡托投影</strong>（1569年）</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第7页：8.1.3 地图作为文化产物 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">8.1.3 地图作为文化产物</h3>
+                <p><strong>地图的政治性</strong></p>
+                <ul>
+                    <li><strong>边界的故事</strong>——地图上的一条线，可能是无数人生命的边界</li>
+                    <li><strong>命名的权力</strong>——叫"南海"还是"南中国海"？</li>
+                    <li><strong>中心与边缘</strong>——谁在地图的中心？</li>
+                </ul>
+                <p><strong>地图的文化性</strong></p>
+                <ul>
+                    <li>风水地图、宗教圣地地图、艺术地图</li>
+                    <li><strong>认知地图</strong>——你心中的城市是什么样的？</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 第8页：8.2.1 坐标系与投影 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-subtitle">8.2 地图可视化基础</h2>
+                <h3 class="slide-subtitle-small">8.2.1 坐标系与投影</h3>
+                <p><strong>经纬度</strong></p>
+                <ul>
+                    <li>经度：东西方向，从本初子午线（0°）开始</li>
+                    <li>纬度：南北方向，从赤道（0°）开始</li>
+                    <li>北京：约东经116°，北纬40°</li>
+                </ul>
+                <blockquote><strong>橘子皮的困境</strong>：要把球面摊成平面，必然要撕裂或拉伸。没有完美的投影，只有合适的投影。</blockquote>
+            </div>
+        </div>
+
+        <!-- 第9页：常见投影类型 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">常见投影类型</h3>
+                <div class="content-with-img">
+                    <table>
+                        <tr>
+                            <th>投影类型</th>
+                            <th>特点</th>
+                        </tr>
+                        <tr>
+                            <td><strong>墨卡托投影</strong></td>
+                            <td>等角，面积扭曲严重</td>
+                        </tr>
+                        <tr>
+                            <td><strong>罗宾逊投影</strong></td>
+                            <td>各种性质均衡</td>
+                        </tr>
+                        <tr>
+                            <td><strong>高斯-克吕格投影</strong></td>
+                            <td>等角，适合局部</td>
+                        </tr>
+                        <tr>
+                            <td><strong>方位投影</strong></td>
+                            <td>中心真实，边缘扭曲</td>
+                        </tr>
+                    </table>
+                    <div class="img-placeholder" style="padding: 0; border: none; background: transparent;">
+                        <svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: 100%;">
+                            <rect x="5" y="5" width="390" height="270" fill="#f5f0e6" rx="8"/>
+                            <text x="200" y="30" text-anchor="middle" font-family="'Comic Sans MS', cursive" font-size="16" fill="#667eea" font-weight="bold">不同的地图投影</text>
+                            <g transform="translate(20, 45)">
+                                <rect x="0" y="0" width="160" height="95" fill="#fff" stroke="#c9b99a" stroke-width="2" rx="5"/>
+                                <text x="80" y="20" text-anchor="middle" font-family="'Comic Sans MS', cursive" font-size="11" fill="#333">墨卡托投影</text>
+                                <ellipse cx="80" cy="58" rx="60" ry="35" fill="none" stroke="#7eb8d9" stroke-width="2"/>
+                                <path d="M20 58 L140 58" stroke="#4a90b5" stroke-width="1.5"/>
+                                <path d="M20 35 L140 35" stroke="#4a90b5" stroke-width="1" stroke-dasharray="3,2"/>
+                                <path d="M20 81 L140 81" stroke="#4a90b5" stroke-width="1" stroke-dasharray="3,2"/>
+                                <path d="M80 23 L80 93" stroke="#4a90b5" stroke-width="1.5"/>
+                                <path d="M50 23 L50 93" stroke="#4a90b5" stroke-width="1" stroke-dasharray="3,2"/>
+                                <path d="M110 23 L110 93" stroke="#4a90b5" stroke-width="1" stroke-dasharray="3,2"/>
+                                <path d="M35 45 Q60 40 80 45 Q100 50 120 48" fill="#a8d5a2" stroke="#68a862" stroke-width="1.5"/>
+                                <path d="M40 65 Q70 75 95 68 Q115 60 130 68" fill="#e8c872" stroke="#c4a03a" stroke-width="1.5"/>
+                                <text x="80" y="110" text-anchor="middle" font-family="'Comic Sans MS', cursive" font-size="9" fill="#e74c3c">格陵兰变大了!</text>
+                            </g>
+                            <g transform="translate(220, 45)">
+                                <rect x="0" y="0" width="160" height="95" fill="#fff" stroke="#c9b99a" stroke-width="2" rx="5"/>
+                                <text x="80" y="20" text-anchor="middle" font-family="'Comic Sans MS', cursive" font-size="11" fill="#333">罗宾逊投影</text>
+                                <path d="M10 58 Q30 20 80 20 Q130 20 150 58 Q130 96 80 96 Q30 96 10 58" fill="none" stroke="#7eb8d9" stroke-width="2"/>
+                                <path d="M10 58 Q30 58 80 58 Q130 58 150 58" stroke="#4a90b5" stroke-width="1.5"/>
+                                <path d="M25 40 Q50 28 80 28 Q110 28 135 40" stroke="#4a90b5" stroke-width="1" stroke-dasharray="3,2" fill="none"/>
+                                <path d="M25 76 Q50 88 80 88 Q110 88 135 76" stroke="#4a90b5" stroke-width="1" stroke-dasharray="3,2" fill="none"/>
+                                <path d="M80 20 L80 96" stroke="#4a90b5" stroke-width="1.5"/>
+                                <path d="M45 28 L45 88" stroke="#4a90b5" stroke-width="1" stroke-dasharray="3,2"/>
+                                <path d="M115 28 L115 88" stroke="#4a90b5" stroke-width="1" stroke-dasharray="3,2"/>
+                                <path d="M40 48 Q60 45 80 50 Q100 52 120 48" fill="#a8d5a2" stroke="#68a862" stroke-width="1.5"/>
+                                <path d="M45 62 Q70 70 90 65 Q110 60 125 65" fill="#e8c872" stroke="#c4a03a" stroke-width="1.5"/>
+                                <text x="80" y="110" text-anchor="middle" font-family="'Comic Sans MS', cursive" font-size="9" fill="#27ae60">更均衡的世界</text>
+                            </g>
+                            <g transform="translate(90, 165)">
+                                <ellipse cx="110" cy="50" rx="55" ry="50" fill="#7eb8d9" stroke="#4a90b5" stroke-width="2"/>
+                                <path d="M55 50 Q80 25 110 35 Q140 30 155 55 Q145 80 110 85 Q75 80 55 50" fill="#a8d5a2" stroke="#68a862" stroke-width="1.5"/>
+                                <path d="M70 55 Q95 70 120 60" fill="#e8c872" stroke="#c4a03a" stroke-width="1.5"/>
+                                <text x="110" y="115" text-anchor="middle" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">🌍 橘子皮:球面→平面=变形!</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第10页：有趣对比 -->
+        <div class="slide">
+            <div class="slide-content">
+                <blockquote><strong>有趣的对比</strong>：<br><br>
+                - 墨卡托投影：格陵兰（217万km²）看起来比非洲（3037万km²）还大<br>
+                - 真实大小：非洲是格陵兰的14倍！<br>
+                - 彼得斯投影试图纠正这一点，但又带来了形状的扭曲。</blockquote>
+            </div>
+        </div>
+
+        <!-- 第11页：8.2.2 点线面数据 & 8.2.3 常用地图 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">8.2.2 点、线、面数据</h3>
+                <ul>
+                    <li><strong>点（Point）</strong>：零维的位置标记</li>
+                    <li><strong>线（Line）</strong>：一维的路径连接</li>
+                    <li><strong>面（Polygon）</strong>：二维的区域范围</li>
+                </ul>
+                <h3 class="slide-subtitle-small">8.2.3 常用地图类型</h3>
+                <ul>
+                    <li>点地图、等级符号图、分级统计图</li>
+                    <li>等值线图、流向图</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 第12页：8.3.1 文学地图 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-subtitle">8.3 人文地图的创意表达</h2>
+                <h3 class="slide-subtitle-small">8.3.1 文学地图</h3>
+                <p><strong>什么是文学地图？</strong></p>
+                <p>文学地图是文学与地理的联姻，它：</p>
+                <ul>
+                    <li>记录作家的行踪</li>
+                    <li>标注作品中的地点</li>
+                    <li>展现文学的空间分布</li>
+                    <li>揭示地理对文学的影响</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 第13页：文学地图的类型 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">文学地图的类型</h3>
+                <ul>
+                    <li><strong>作家行迹地图</strong>——用线连接作家生活和写作的地方</li>
+                    <li><strong>作品场景地图</strong>——标记小说、诗歌中提到的地点</li>
+                    <li><strong>文学景观地图</strong>——展示"文学胜地"</li>
+                    <li><strong>文学生态地图</strong>——展示作家群体的分布</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 第14页：李白游踪 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">案例：李白游踪地图</h3>
+                <div class="content-with-img">
+                    <div>
+                        <p>李白的一生是漫游的一生：</p>
+                        <ul>
+                            <li><strong>出蜀前</strong>：蜀中生活，峨眉、青城</li>
+                            <li><strong>远游时期</strong>：江陵→扬州→安陆</li>
+                            <li><strong>长安时期</strong>：供奉翰林</li>
+                            <li><strong>再度漫游</strong>：与杜甫、高适漫游</li>
+                            <li><strong>安史之乱后</strong>：流放夜郎，卒于当涂</li>
+                        </ul>
+                    </div>
+                    <div class="img-placeholder" style="padding: 0; border: none; background: transparent;">
+                        <svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: 100%;">
+                            <rect x="5" y="5" width="390" height="270" fill="#f5f0e6" rx="8"/>
+                            <text x="200" y="30" text-anchor="middle" font-family="'Comic Sans MS', cursive" font-size="16" fill="#667eea" font-weight="bold">李白游踪示意图</text>
+                            <path d="M50 50 Q100 40 150 50 L200 70 Q250 80 300 70 L350 90 Q370 120 350 160 L300 190 Q250 210 200 200 L150 220 Q100 230 50 210 Q30 160 50 120 Q60 80 50 50Z" fill="#d4e8d4" stroke="#8fbc8f" stroke-width="2"/>
+                            <path d="M80 60 Q150 100 200 120 Q250 110 280 140 Q300 170 260 200" stroke="#a8d5a2" stroke-width="3" fill="none"/>
+                            <path d="M100 80 Q150 150 180 180" stroke="#7eb8d9" stroke-width="2.5" fill="none"/>
+                            <g transform="translate(60, 70)">
+                                <circle cx="0" cy="0" r="10" fill="#e74c3c" stroke="#c0392b" stroke-width="2"/>
+                                <text x="5" y="25" font-family="'Comic Sans MS', cursive" font-size="11" fill="#333">蜀中</text>
+                                <text x="5" y="38" font-family="'Comic Sans MS', cursive" font-size="9" fill="#666">（起点）</text>
+                            </g>
+                            <g transform="translate(140, 110)">
+                                <circle cx="0" cy="0" r="8" fill="#e67e22" stroke="#d35400" stroke-width="2"/>
+                                <text x="10" y="-10" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">江陵</text>
+                            </g>
+                            <g transform="translate(200, 90)">
+                                <circle cx="0" cy="0" r="8" fill="#f39c12" stroke="#d68910" stroke-width="2"/>
+                                <text x="10" y="5" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">扬州</text>
+                            </g>
+                            <g transform="translate(240, 100)">
+                                <circle cx="0" cy="0" r="9" fill="#3498db" stroke="#2980b9" stroke-width="2"/>
+                                <text x="10" y="20" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">安陆</text>
+                            </g>
+                            <g transform="translate(290, 130)">
+                                <circle cx="0" cy="0" r="11" fill="#9b59b6" stroke="#8e44ad" stroke-width="2"/>
+                                <text x="12" y="0" font-family="'Comic Sans MS', cursive" font-size="11" fill="#333">长安</text>
+                                <text x="12" y="14" font-family="'Comic Sans MS', cursive" font-size="8" fill="#666">（供奉翰林）</text>
+                            </g>
+                            <g transform="translate(250, 190)">
+                                <circle cx="0" cy="0" r="8" fill="#1abc9c" stroke="#16a085" stroke-width="2"/>
+                                <text x="10" y="5" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">幽州</text>
+                            </g>
+                            <g transform="translate(170, 170)">
+                                <circle cx="0" cy="0" r="9" fill="#e74c3c" stroke="#c0392b" stroke-width="2"/>
+                                <text x="-25" y="25" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">当涂</text>
+                                <text x="-25" y="37" font-family="'Comic Sans MS', cursive" font-size="8" fill="#666">（终点）</text>
+                            </g>
+                            <path d="M60 70 Q100 50 140 110" stroke="#8e44ad" stroke-width="2" fill="none" stroke-dasharray="6,4" stroke-linecap="round"/>
+                            <path d="M140 110 L200 90" stroke="#8e44ad" stroke-width="2" fill="none" stroke-dasharray="6,4" stroke-linecap="round"/>
+                            <path d="M200 90 L240 100" stroke="#8e44ad" stroke-width="2" fill="none" stroke-dasharray="6,4" stroke-linecap="round"/>
+                            <path d="M240 100 L290 130" stroke="#8e44ad" stroke-width="2" fill="none" stroke-dasharray="6,4" stroke-linecap="round"/>
+                            <path d="M290 130 L250 190" stroke="#8e44ad" stroke-width="2" fill="none" stroke-dasharray="6,4" stroke-linecap="round"/>
+                            <path d="M250 190 Q210 190 170 170" stroke="#8e44ad" stroke-width="2" fill="none" stroke-dasharray="6,4" stroke-linecap="round"/>
+                            <text x="200" y="255" text-anchor="middle" font-family="'Comic Sans MS', cursive" font-size="12" fill="#667eea">✍️ 一生好入名山游</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第15页：红楼梦空间 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">案例：《红楼梦》的空间</h3>
+                <p>《红楼梦》中的空间层次：</p>
+                <ul>
+                    <li><strong>神话空间</strong>：大荒山、太虚幻境——虚拟的仙界</li>
+                    <li><strong>现实空间</strong>：京城、贾府——真实的人间</li>
+                    <li><strong>理想空间</strong>：大观园——少男少女的净土</li>
+                </ul>
+                <blockquote><strong>空间的象征</strong>：潇湘馆的竹子象征黛玉的清高，蘅芜苑的素净暗示宝钗的性格，藕香榭的临水则体现了湘云的活泼。</blockquote>
+            </div>
+        </div>
+
+        <!-- 第16页：8.3.2 文化地图 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">8.3.2 文化地图</h3>
+                <p><strong>文化地图的范围</strong></p>
+                <ul>
+                    <li><strong>物质文化</strong>：建筑、遗址、文物</li>
+                    <li><strong>非物质文化</strong>：方言、民俗、信仰</li>
+                    <li><strong>文化流动</strong>：传播、迁移、交流</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 第17页：8.3.3 情感地图 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">8.3.3 情感地图</h3>
+                <p><strong>什么是情感地图？</strong></p>
+                <p>情感地图记录的不是客观的地理，而是主观的感受：</p>
+                <ul>
+                    <li>你在某个地方的快乐或悲伤</li>
+                    <li>某个地方对你的意义</li>
+                    <li>集体对某个地方的情感</li>
+                </ul>
+                <p><strong>经典文学中的情感地标</strong>：长亭、西楼、阳关、赤壁</p>
+            </div>
+        </div>
+
+        <!-- 第18页：8.4 工具实践 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-subtitle">8.4 工具实践：制作数据地图</h2>
+                <h3 class="slide-subtitle-small">8.4.1 在线地图工具介绍</h3>
+                <ul>
+                    <li><strong>谷歌我的地图</strong>：简单易用，可以分享</li>
+                    <li><strong>百度地图标注</strong>：对国内地点支持好</li>
+                    <li><strong>众云图</strong>：专注中国，模板丰富</li>
+                    <li><strong>Canva地图模板</strong>：设计感强</li>
+                    <li><strong>Palladio（Stanford）</strong>：专为人文研究设计</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 第19页：8.4.2 地理数据准备 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">8.4.2 地理数据准备</h3>
+                <p><strong>你需要什么数据？</strong></p>
+                <ul>
+                    <li><strong>地点名称</strong>："黄鹤楼"、"成都"</li>
+                    <li><strong>地理坐标</strong>：经纬度（可通过搜索获取）</li>
+                    <li><strong>属性信息</strong>：相关人物、作品、年份</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 第20页：表格示例 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">表格示例</h3>
+                <table>
+                    <tr>
+                        <th>地点</th>
+                        <th>经度</th>
+                        <th>纬度</th>
+                        <th>人物</th>
+                        <th>作品</th>
+                    </tr>
+                    <tr>
+                        <td>黄鹤楼</td>
+                        <td>114.30</td>
+                        <td>30.55</td>
+                        <td>李白</td>
+                        <td>《黄鹤楼送孟浩然之广陵》</td>
+                    </tr>
+                    <tr>
+                        <td>庐山</td>
+                        <td>115.98</td>
+                        <td>29.60</td>
+                        <td>苏轼</td>
+                        <td>《题西林壁》</td>
+                    </tr>
+                    <tr>
+                        <td>泰山</td>
+                        <td>117.10</td>
+                        <td>36.25</td>
+                        <td>杜甫</td>
+                        <td>《望岳》</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- 第21页：8.4.3 实践步骤 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">8.4.3 在地图上呈现数据</h3>
+                <p><strong>实践步骤</strong></p>
+                <ol>
+                    <li>选择你的主题</li>
+                    <li>确定你的地图范围</li>
+                    <li>选择表现形式</li>
+                    <li>设计视觉风格</li>
+                    <li>添加说明文字</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 第22页：8.5.1 事件的时空演变 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-subtitle">8.5 时空结合的可视化</h2>
+                <h3 class="slide-subtitle-small">8.5.1 事件的时空演变</h3>
+                <p><strong>时空数据 = 空间信息 + 时间信息</strong></p>
+                <p><strong>时空可视化的类型</strong></p>
+                <ol>
+                    <li><strong>时间切片</strong>：多个时间点的地图并排展示</li>
+                    <li><strong>动画</strong>：让地图动起来，展示连续变化</li>
+                    <li><strong>时空立方体</strong>：x、y轴表示空间，z轴表示时间</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 第23页：8.5.2 人物行迹地图 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">8.5.2 人物行迹地图</h3>
+                <p><strong>行迹地图的元素</strong></p>
+                <ul>
+                    <li><strong>点（停留地）</strong>：用圆或图标表示</li>
+                    <li><strong>线（连接路线）</strong>：用线连接点，表示移动</li>
+                    <li><strong>标记（重要事件）</strong>：结婚、贬官、重要作品</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 第24页：苏轼一生行迹 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">案例：苏轼的一生行迹</h3>
+                <div class="content-with-img">
+                    <ul>
+                        <li><strong>眉山</strong>：故乡，读书成长</li>
+                        <li><strong>汴京</strong>：登科，初仕</li>
+                        <li><strong>杭州</strong>：第一次外任</li>
+                        <li><strong>黄州</strong>：贬谪，东坡居士诞生</li>
+                        <li><strong>惠州、儋州</strong>：岭南贬谪</li>
+                        <li><strong>常州</strong>：遇赦北归，病逝</li>
+                    </ul>
+                    <div class="img-placeholder" style="padding: 0; border: none; background: transparent;">
+                        <svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: 100%;">
+                            <rect x="5" y="5" width="390" height="270" fill="#f5f0e6" rx="8"/>
+                            <text x="200" y="30" text-anchor="middle" font-family="'Comic Sans MS', cursive" font-size="16" fill="#667eea" font-weight="bold">苏轼一生行迹</text>
+                            <path d="M60 60 Q120 45 180 55 L240 70 Q300 85 360 100 L370 150 Q360 200 320 220 L260 235 Q200 245 140 230 L80 210 Q50 170 60 120 Q70 80 60 60Z" fill="#d4e8d4" stroke="#8fbc8f" stroke-width="2"/>
+                            <path d="M100 70 Q160 90 220 100 Q280 90 320 120 Q340 160 300 200 Q240 220 180 210" stroke="#a8d5a2" stroke-width="3" fill="none"/>
+                            <g transform="translate(80, 85)">
+                                <circle cx="0" cy="0" r="10" fill="#27ae60" stroke="#1e8449" stroke-width="2"/>
+                                <text x="5" y="25" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">眉山</text>
+                                <text x="5" y="37" font-family="'Comic Sans MS', cursive" font-size="8" fill="#666">（故乡）</text>
+                            </g>
+                            <g transform="translate(180, 95)">
+                                <circle cx="0" cy="0" r="10" fill="#3498db" stroke="#2980b9" stroke-width="2"/>
+                                <text x="-15" y="-10" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">汴京</text>
+                                <text x="-15" y="28" font-family="'Comic Sans MS', cursive" font-size="8" fill="#666">（登科）</text>
+                            </g>
+                            <g transform="translate(250, 88)">
+                                <circle cx="0" cy="0" r="9" fill="#9b59b6" stroke="#8e44ad" stroke-width="2"/>
+                                <text x="10" y="5" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">杭州</text>
+                            </g>
+                            <g transform="translate(220, 130)">
+                                <circle cx="0" cy="0" r="11" fill="#e74c3c" stroke="#c0392b" stroke-width="2"/>
+                                <text x="-20" y="-12" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">黄州</text>
+                                <text x="-25" y="28" font-family="'Comic Sans MS', cursive" font-size="8" fill="#e74c3c">「东坡居士」</text>
+                            </g>
+                            <g transform="translate(280, 175)">
+                                <circle cx="0" cy="0" r="9" fill="#e67e22" stroke="#d35400" stroke-width="2"/>
+                                <text x="10" y="0" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">惠州</text>
+                            </g>
+                            <g transform="translate(320, 200)">
+                                <circle cx="0" cy="0" r="9" fill="#1abc9c" stroke="#16a085" stroke-width="2"/>
+                                <text x="10" y="5" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">儋州</text>
+                            </g>
+                            <g transform="translate(200, 195)">
+                                <circle cx="0" cy="0" r="9" fill="#f39c12" stroke="#d68910" stroke-width="2"/>
+                                <text x="-25" y="28" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">常州</text>
+                                <text x="-25" y="40" font-family="'Comic Sans MS', cursive" font-size="8" fill="#666">（终老）</text>
+                            </g>
+                            <path d="M80 85 Q130 80 180 95" stroke="#8e44ad" stroke-width="2" fill="none" stroke-dasharray="6,4" stroke-linecap="round"/>
+                            <path d="M180 95 Q215 85 250 88" stroke="#8e44ad" stroke-width="2" fill="none" stroke-dasharray="6,4" stroke-linecap="round"/>
+                            <path d="M250 88 Q235 110 220 130" stroke="#8e44ad" stroke-width="2" fill="none" stroke-dasharray="6,4" stroke-linecap="round"/>
+                            <path d="M220 130 Q250 155 280 175" stroke="#8e44ad" stroke-width="2" fill="none" stroke-dasharray="6,4" stroke-linecap="round"/>
+                            <path d="M280 175 Q300 190 320 200" stroke="#8e44ad" stroke-width="2" fill="none" stroke-dasharray="6,4" stroke-linecap="round"/>
+                            <path d="M320 200 Q260 210 200 195" stroke="#8e44ad" stroke-width="2" fill="none" stroke-dasharray="6,4" stroke-linecap="round"/>
+                            <text x="200" y="258" text-anchor="middle" font-family="'Comic Sans MS', cursive" font-size="11" fill="#667eea">✍️ 问汝平生功业，黄州惠州儋州</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第25页：苏轼思考 -->
+        <div class="slide">
+            <div class="slide-content">
+                <blockquote><strong>问题思考</strong>：<br><br>
+                苏轼的一生被"贬谪"和"移动"定义。他的足迹遍布中国的南北。<br><br>
+                他的诗歌如何受到这些地理体验的影响？<br>
+                在密州写"但愿人长久"，在黄州写"大江东去"，在惠州写"不辞长作岭南人"——空间如何塑造了他的精神世界？</blockquote>
+            </div>
+        </div>
+
+        <!-- 第26页：8.5.3 文化传播路线图 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">8.5.3 文化传播路线图</h3>
+                <p><strong>文化传播地图展示</strong></p>
+                <ul>
+                    <li>某种文化现象从哪里起源</li>
+                    <li>通过什么路径传播</li>
+                    <li>在传播中如何变化</li>
+                </ul>
+                <p><strong>案例</strong>：玄奘西游、鉴真东渡、禅宗传播</p>
+            </div>
+        </div>
+
+        <!-- 第27页：8.6.1 李白游踪地图 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-subtitle">8.6 案例分析</h2>
+                <h3 class="slide-subtitle-small">8.6.1 李白游踪地图</h3>
+                <p><strong>李白的漫游人生</strong></p>
+                <ul>
+                    <li>出蜀后，几乎走遍了唐代的名山大川</li>
+                    <li>东至吴越，西至长安，南至潇湘，北至幽州</li>
+                </ul>
+                <p><strong>漫游的四个阶段</strong>：蜀中时期 → 首次远游 → 长安与再度漫游 → 安史之乱后</p>
+            </div>
+        </div>
+
+        <!-- 第28页：8.6.2 丝绸之路 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">8.6.2 丝绸之路文化传播</h3>
+                <div class="content-with-img">
+                    <div>
+                        <p><strong>丝绸之路：不仅仅是路</strong></p>
+                        <ul>
+                            <li>一条贸易之路：丝绸、瓷器、香料</li>
+                            <li>一条宗教之路：佛教、摩尼教、景教</li>
+                            <li>一条艺术之路：壁画、雕塑、音乐</li>
+                            <li>一条技术之路：造纸术、印刷术</li>
+                        </ul>
+                    </div>
+                    <div class="img-placeholder" style="padding: 0; border: none; background: transparent;">
+                        <svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: 100%;">
+                            <rect x="5" y="5" width="390" height="270" fill="#f5f0e6" rx="8"/>
+                            <text x="200" y="30" text-anchor="middle" font-family="'Comic Sans MS', cursive" font-size="16" fill="#667eea" font-weight="bold">丝绸之路示意图</text>
+                            <path d="M30 80 Q100 60 180 75 L250 90 Q320 100 370 120 L370 190 Q320 210 250 200 L180 210 Q100 220 30 200 Q20 150 30 120 Q35 90 30 80Z" fill="#e8dcc8" stroke="#c9b99a" stroke-width="2"/>
+                            <path d="M60 130 L340 160" stroke="#d4a76a" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+                            <path d="M60 130 Q150 120 220 145 Q280 165 340 160" stroke="#c9a050" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="10,5"/>
+                            <g transform="translate(50, 130)">
+                                <circle cx="0" cy="0" r="12" fill="#e74c3c" stroke="#c0392b" stroke-width="2"/>
+                                <text x="-10" y="-20" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">长安</text>
+                                <text x="-10" y="30" font-family="'Comic Sans MS', cursive" font-size="8" fill="#666">（起点）</text>
+                            </g>
+                            <g transform="translate(150, 140)">
+                                <circle cx="0" cy="0" r="10" fill="#3498db" stroke="#2980b9" stroke-width="2"/>
+                                <text x="-15" y="25" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">敦煌</text>
+                            </g>
+                            <g transform="translate(220, 150)">
+                                <path d="M-12 0 L0 -10 L12 0 L0 10Z" fill="#e67e22" stroke="#d35400" stroke-width="2"/>
+                                <text x="-22" y="3" font-family="'Comic Sans MS', cursive" font-size="9" fill="#333">🏜️</text>
+                                <text x="-20" y="28" font-family="'Comic Sans MS', cursive" font-size="9" fill="#333">绿洲</text>
+                            </g>
+                            <g transform="translate(280, 155)">
+                                <circle cx="0" cy="0" r="10" fill="#9b59b6" stroke="#8e44ad" stroke-width="2"/>
+                                <text x="10" y="5" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">撒马尔罕</text>
+                            </g>
+                            <g transform="translate(350, 160)">
+                                <circle cx="0" cy="0" r="11" fill="#27ae60" stroke="#1e8449" stroke-width="2"/>
+                                <text x="10" y="-10" font-family="'Comic Sans MS', cursive" font-size="10" fill="#333">君士坦丁堡</text>
+                                <text x="10" y="28" font-family="'Comic Sans MS', cursive" font-size="8" fill="#666">（终点）</text>
+                            </g>
+                            <g transform="translate(100, 135)">
+                                <text x="0" y="0" font-size="18">🐫</text>
+                            </g>
+                            <g transform="translate(190, 148)">
+                                <text x="0" y="0" font-size="18">🐪</text>
+                            </g>
+                            <g transform="translate(310, 158)">
+                                <text x="0" y="0" font-size="18">🐫</text>
+                            </g>
+                            <text x="100" y="80" font-family="'Comic Sans MS', cursive" font-size="11" fill="#c9a050">丝绸→</text>
+                            <text x="270" y="210" font-family="'Comic Sans MS', cursive" font-size="11" fill="#3498db">←香料/佛教</text>
+                            <text x="200" y="255" text-anchor="middle" font-family="'Comic Sans MS', cursive" font-size="10" fill="#667eea">~ 东西方文化交流的桥梁 ~</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第29页：丝路节点城市 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">丝路的节点城市</h3>
+                <ul>
+                    <li><strong>长安</strong>（西安）：起点，大唐的文化中心</li>
+                    <li><strong>敦煌</strong>：西出阳关前的最后重镇</li>
+                    <li><strong>撒马尔罕</strong>：中亚的十字路口</li>
+                    <li><strong>君士坦丁堡</strong>（伊斯坦布尔）：东西方的交汇处</li>
+                </ul>
+                <blockquote><strong>丝路的文化意义</strong>：丝绸之路不是一条单一的路，而是一个网络。文化从来不是孤立发展的，交流和互鉴是文化繁荣的必要条件。</blockquote>
+            </div>
+        </div>
+
+        <!-- 第30页：8.6.3 方言分布地图 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">8.6.3 方言分布地图</h3>
+                <p><strong>现代汉语的七大方言</strong></p>
+                <table>
+                    <tr>
+                        <th>方言</th>
+                        <th>分布地区</th>
+                        <th>使用人口</th>
+                    </tr>
+                    <tr>
+                        <td><strong>北方方言</strong></td>
+                        <td>长江以北、西南等地</td>
+                        <td>约8亿</td>
+                    </tr>
+                    <tr>
+                        <td><strong>吴方言</strong></td>
+                        <td>苏南、浙江、上海</td>
+                        <td>约1亿</td>
+                    </tr>
+                    <tr>
+                        <td><strong>湘方言</strong></td>
+                        <td>湖南</td>
+                        <td>约4000万</td>
+                    </tr>
+                    <tr>
+                        <td><strong>粤方言</strong></td>
+                        <td>广东、广西、港澳</td>
+                        <td>约7000万</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- 第31页：其他方言 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">其他方言</h3>
+                <table>
+                    <tr>
+                        <th>方言</th>
+                        <th>分布地区</th>
+                        <th>使用人口</th>
+                    </tr>
+                    <tr>
+                        <td><strong>赣方言</strong></td>
+                        <td>江西</td>
+                        <td>约3000万</td>
+                    </tr>
+                    <tr>
+                        <td><strong>客家方言</strong></td>
+                        <td>粤东、闽西、赣南</td>
+                        <td>约4000万</td>
+                    </tr>
+                    <tr>
+                        <td><strong>闽方言</strong></td>
+                        <td>福建、台湾、粤东</td>
+                        <td>约7000万</td>
+                    </tr>
+                </table>
+                <blockquote><strong>有趣的练习</strong>：找一首古诗，用不同方言读，看看哪个更押韵？往往南方方言（粤语、吴语）保留了更多古代音韵。</blockquote>
+            </div>
+        </div>
+
+        <!-- 第32页：8.6.4 文化遗址时空分布 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h3 class="slide-subtitle-small">8.6.4 文化遗址时空分布</h3>
+                <p><strong>什么是文化遗址？</strong></p>
+                <ul>
+                    <li>史前聚落、古城址、古建筑、古墓葬</li>
+                </ul>
+                <p><strong>中国文化遗址的时空分布</strong></p>
+                <ul>
+                    <li><strong>史前时期</strong>：旧石器（北京人、蓝田人）→新石器（仰韶、龙山、良渚）</li>
+                    <li><strong>先秦时期</strong>：夏商周中原为主，列国各地古城址</li>
+                    <li><strong>秦汉以后</strong>：都城从长安→洛阳→南京→北京</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 第33页：空间的纪念 -->
+        <div class="slide">
+            <div class="slide-content">
+                <blockquote><strong>空间的纪念</strong>：<br><br>
+                为什么我们要关心文化遗址的位置？<br><br>
+                因为它们是连接过去与现在的桥梁。<br><br>
+                站在这些地方，你可以想象千年前的人也在这里生活、思考、悲伤、欢乐。</blockquote>
+            </div>
+        </div>
+
+        <!-- 第34页：本章小结 -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">本章小结</h2>
+                <p>空间可视化是将抽象的空间关系、文化现象转化为视觉形式的艺术与科学。</p>
+                <p><strong>核心观点</strong></p>
+                <ul>
+                    <li>空间不只是容器，更是文化的载体</li>
+                    <li>地图从来不是客观的，它是诠释和创造</li>
+                    <li>文学、文化、情感都可以被可视化</li>
+                    <li>时空结合的可视化最有故事感</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 第35页：结语 -->
+        <div class="slide end-slide">
+            <div class="slide-content">
+                <h2 class="slide-title">结语</h2>
+                <p style="font-size: 1.6em; line-height: 2; color: white; margin-top: 40px;">
+                    我们在空间中生活，空间在我们心中。<br><br>
+                    空间可视化帮助我们看见那些隐藏在地点之下的<br>
+                    故事、情感、文化、记忆。<br><br>
+                    当你学会用空间的眼光看世界，<br>
+                    每一个地名都会变得有温度，<br>
+                    每一条路线都会变得有意义。
+                </p>
+            </div>
+        </div>
+
+        <!-- 导航控制 -->
+        <div class="nav-controls">
+            <button class="nav-btn" id="prevBtn" onclick="prevSlide()">← 上一页</button>
+            <span class="page-indicator" id="pageIndicator">1 / 35</span>
+            <button class="nav-btn" id="nextBtn" onclick="nextSlide()">下一页 →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function showSlide(n) {
+            if (n < 0) n = 0;
+            if (n >= totalSlides) n = totalSlides - 1;
+
+            slides[currentSlide].classList.remove('active');
+            currentSlide = n;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('pageIndicator').textContent = (currentSlide + 1) + ' / ' + totalSlides;
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        function goToSlide(n) {
+            showSlide(n);
+        }
+
+        // 键盘控制
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'Home') {
+                showSlide(0);
+            } else if (e.key === 'End') {
+                showSlide(totalSlides - 1);
+            }
+        });
+
+        // 初始化
+        showSlide(0);
+    </script>
+</body>
+</html>
